@@ -1,6 +1,6 @@
-# Enterprise AI Reference Architecture (RAG + Agents)
+# Enterprise AI Reference Implementation (RAG + Agents)
 
-> **Note:** This is a **vendor-neutral reference architecture + templates** repository for learning, interviews, and enterprise adoption guidance.  
+> **Note:** This is a **vendor-neutral reference implementation + templates** repository for learning, interviews, and enterprise adoption guidance.  
 > It contains **no proprietary employer/client data**; all examples are **generic**. Implementation is **minimal by design** to keep focus on architecture artifacts.
 
 ## Start Here
@@ -34,7 +34,8 @@ flowchart TD
   PE -->|ALLOW_HITL| HITL["HITL Approval"]
   TE --> SOE["Systems of Record"]
   TE --> RA["Response Assembler"]
-  HITL --> RA
+  HITL -->|Approved and revalidated| TE
+  HITL -->|Pending or rejected| RA
   DENY --> RA
   RA --> AUDIT["Audit Logger"]
 ```
@@ -67,6 +68,19 @@ flowchart TD
 - Agent proposes structured actions with policy checks.
 - Risky/write actions require explicit human approval.
 - Execution and outcomes are audited with traceable metadata.
+
+## Implementation scope and verification
+
+The runnable control-plane MVP is documented in [reference-implementation/README.md](./reference-implementation/README.md). It is a local demonstration, not a production security boundary. Flow A and Flow B are reference patterns; the executable sample uses synthetic data and two registered tools, not a production retrieval or identity service.
+
+| Capability | Reference status |
+|---|---|
+| Config-driven intent, skill and tool policy | Implemented in the MVP; validate using the regression tests. |
+| Subject binding and approval gating | Demonstrated with local demo identities and approval state; production IAM and durable action-bound approvals remain required. |
+| Kill switches, audit events and tool budgets | Demonstrated in the local control plane. |
+| Permission-aware retrieval, memory invalidation and distributed idempotency | Target architecture requirements; not established by this demo. |
+
+Run the documented tool-schema validator and pytest suite from the implementation directory before accepting changes. Test results, not documentation alone, establish whether a control works. See the [architecture baseline](https://github.com/jk1224-23/ai-reference-architecture) for production acceptance criteria.
 
 ## Metrics (what we measure)
 | Category | Example metric | Signal |
@@ -108,4 +122,4 @@ This repo is part of a larger AI architecture platform:
 
 **Why the config looks the way it does:** Every decision in `skill_registry.yaml` and `tool_allowlist.yaml` maps back to an architecture decision in [ai-reference-architecture](https://github.com/jk1224-23/ai-reference-architecture).
 
-**Recommended reading order:** Start with [ai-starter-kit](https://github.com/jk1224-23/ai-starter-kit) → [agentlens](https://github.com/jk1224-23/agentlens) → [ai-reference-architecture](https://github.com/jk1224-23/ai-reference-architecture) → this repo.
+**Recommended reading order:** Start with [ai-starter-kit](https://github.com/jk1224-23/ai-starter-kit) → [ai-reference-architecture](https://github.com/jk1224-23/ai-reference-architecture) → this repository. AgentLens is optional background reading.
