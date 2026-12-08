@@ -34,7 +34,7 @@ def execute_tools(
     kill_switch_state = kill_switch_state or {}
 
     decision = policy.get("decision")
-    if decision in ("DENY", "DEGRADED_KB_ONLY", "ALLOW_WITH_CONFIRMATION"):
+    if decision not in ("ALLOW", "ALLOW_HITL") or kill_switch_state.get("kb_only_mode"):
         return []
 
     allowed = set(policy.get("allowedTools", []))
@@ -134,7 +134,13 @@ def execute_tools(
             )
             continue
 
-        if meta.get("type") == "TRANSACTIONAL":
+        requires_approval = (
+            meta.get("type") == "TRANSACTIONAL"
+            or decision == "ALLOW_HITL"
+            or bool(policy.get("hitlRequired"))
+            or bool(kill_switch_state.get("hitl_first_mode"))
+        )
+        if requires_approval:
             if approval_status == "REJECTED":
                 results.append(
                     _tool_event(
@@ -146,11 +152,11 @@ def execute_tools(
                         input_summary=_summarize_input(tool_input),
                         output_summary={},
                         error_code="HITL_APPROVAL_REJECTED",
-                        error_message="Transactional tool denied: approval was rejected.",
+                        error_message="Tool denied: approval was rejected.",
                     )
                 )
                 continue
-            if approval_status in {"PENDING", "UNKNOWN", "MISSING"}:
+            if approval_status != "APPROVED":
                 results.append(
                     _tool_event(
                         tool_name=tool_name,
@@ -161,7 +167,7 @@ def execute_tools(
                         input_summary=_summarize_input(tool_input),
                         output_summary={},
                         error_code="HITL_APPROVAL_PENDING",
-                        error_message="Transactional tool blocked until approval is approved.",
+                        error_message="Tool blocked until approval is approved.",
                     )
                 )
                 continue
@@ -176,12 +182,14 @@ def execute_tools(
                         input_summary=_summarize_input(tool_input),
                         output_summary={},
                         error_code="HITL_APPROVAL_REQUIRED",
-                        error_message="Transactional tool requires approvalId (HITL).",
+                        error_message="Tool requires approvalId (HITL).",
                     )
                 )
                 continue
-            tool_input = dict(tool_input)
-            tool_input.setdefault("approvalId", approval_id)
+            if meta.get("type") == "TRANSACTIONAL":
+                tool_input = dict(tool_input)
+                # Use only the approval identifier verified by the caller.
+                tool_input["approvalId"] = approval_id
 
         start = time.time()
         try:
