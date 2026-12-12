@@ -1,5 +1,13 @@
 # Evaluation Datasets
 
+## Scope and executable datasets
+
+**The dataset families and records below are design templates for the broader target architecture. They are not the executable MVP dataset schema, measured coverage, or evidence that the Definition of Done is complete.** Example tool names such as `KB_Search`, `Provider_Search`, and `Claim_Update` are conceptual labels, not registered MVP capabilities.
+
+The runnable datasets are the strict, versioned `golden_set.json` and `red_team.json` files under `reference-implementation/eval/`. They drive current API control scenarios through pytest and preserve negative cases for unsupported behavior. Only `claims.read.v1` and `case.create.v1` exist end-to-end. Every executable case must pass; future production examples are kept outside the collected suite and its pass totals, rather than marked skip or xfail.
+
+Use the [MVP evaluation instructions](../reference-implementation/eval/README.md) for the executable schema, commands, and evidence. See [future production evaluations](../reference-implementation/eval/future_production.md) for deferred spoken-number extraction, member updates, and production controls. The versioning and acceptance goals below continue to apply to those future dataset families when implemented.
+
 ## Purpose
 This document defines the evaluation dataset structure for:
 - Flow A: Enterprise RAG + read-only tools

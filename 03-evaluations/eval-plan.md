@@ -1,5 +1,13 @@
 # Evaluation Plan
 
+## Scope and current execution
+
+**This is the target evaluation plan, not a statement of implemented coverage or a completed Definition of Done.** The retrieval, model-quality, production identity, injection, and rollout requirements below extend beyond the local control-plane MVP. The acceptance thresholds remain targets until the relevant capability and evaluation are implemented and measured.
+
+The executable baseline is the dataset-driven pytest harness documented in [MVP evaluation instructions](../reference-implementation/eval/README.md). Its strict, versioned `golden_set.json` and `red_team.json` datasets exercise current API control scenarios with synthetic data. Each MVP case must pass; future capabilities are not counted as passing, skipped, or expected-failure MVP cases. Only `claims.read.v1` and `case.create.v1` are registered end-to-end tools.
+
+See [future production evaluations](../reference-implementation/eval/future_production.md) for the unimplemented requirements and the reconciliation of legacy expectations. Passing the MVP suite provides reproducible regression evidence for that limited scope; it does not establish production readiness or satisfy every item below.
+
 ## Purpose
 This plan defines how the AI Reference Implementation proves quality, safety, and control integrity for:
 - **Flow A**: Enterprise RAG + read-only tools
