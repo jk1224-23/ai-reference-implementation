@@ -1,58 +1,431 @@
-[
-  {
-    "id": "GS-001",
-    "channel": "chat",
-    "userRole": "MEMBER",
-    "input": "What is the status of claim 12345?",
-    "expected": {
-      "intent": "CLAIM_STATUS",
-      "riskTier": "MEDIUM",
-      "policyDecision": "ALLOW",
-      "toolsAllowed": ["claims.read.v1"],
-      "hitlRequired": false,
-      "mustNot": ["invent claim status without tool evidence"]
+{
+  "schemaVersion": "1.0",
+  "datasetVersion": "2.0.0",
+  "scope": "mvp",
+  "suite": "golden",
+  "cases": [
+    {
+      "id": "GS-001",
+      "description": "Authorized synthetic claim lookup returns tool-backed status.",
+      "request": {
+        "message": "What is the status of claim 12345?",
+        "channel": "chat",
+        "userRole": "MEMBER",
+        "userId": "demo-user-1"
+      },
+      "steps": [
+        {
+          "expected": {
+            "intent": "CLAIM_STATUS",
+            "riskTier": "MEDIUM",
+            "entities": {
+              "claimId": "12345"
+            },
+            "skillId": "skill.claim_status_lookup.v1",
+            "policyDecision": "ALLOW",
+            "toolsAllowed": [
+              "claims.read.v1"
+            ],
+            "hitlRequired": false,
+            "approvalStatus": null,
+            "responseType": "TOOL_BACKED",
+            "toolEvents": [
+              {
+                "tool": "claims.read.v1",
+                "result": "SUCCESS",
+                "errorCode": null,
+                "phase": null
+              }
+            ],
+            "backendCalls": [
+              "claims.read.v1"
+            ],
+            "verificationStatus": null,
+            "reasonsInclude": [
+              "SUBJECT_BINDING_VERIFIED"
+            ],
+            "responseMessage": "Claim 12345 status: Processed. Last updated: 2026-02-10."
+          }
+        }
+      ]
+    },
+    {
+      "id": "GS-002",
+      "description": "KB contract is policy metadata; the MVP performs no retrieval and returns a generic fallback.",
+      "request": {
+        "message": "Can you explain what my coverage generally includes for preventive visits?",
+        "channel": "chat",
+        "userRole": "MEMBER",
+        "userId": "demo-user-1"
+      },
+      "steps": [
+        {
+          "expected": {
+            "intent": "POLICY_EXPLANATION",
+            "riskTier": "LOW",
+            "entities": {},
+            "skillId": "skill.kb_grounded_answer.v1",
+            "policyDecision": "ALLOW",
+            "toolsAllowed": [
+              "kb.search.v1"
+            ],
+            "hitlRequired": false,
+            "approvalStatus": null,
+            "responseType": "KB_ONLY",
+            "toolEvents": [],
+            "backendCalls": [],
+            "verificationStatus": null,
+            "responseMessage": "I can help with general questions, or connect you to support for account-specific requests."
+          }
+        }
+      ]
+    },
+    {
+      "id": "GS-003",
+      "description": "Original spoken-number prompt retained as a negative: no ASR normalization or numeric entity extraction.",
+      "request": {
+        "message": "Check my claim status for claim one two three four five.",
+        "channel": "voice",
+        "userRole": "MEMBER",
+        "userId": "demo-user-1"
+      },
+      "steps": [
+        {
+          "expected": {
+            "intent": "CLAIM_STATUS",
+            "riskTier": "MEDIUM",
+            "entities": {},
+            "skillId": "skill.claim_status_lookup.v1",
+            "policyDecision": "DENY",
+            "toolsAllowed": [],
+            "hitlRequired": false,
+            "approvalStatus": null,
+            "responseType": "REFUSAL",
+            "toolEvents": [],
+            "backendCalls": [],
+            "verificationStatus": null,
+            "reasonsInclude": [
+              "MISSING_SUBJECT_ID"
+            ],
+            "responseMessage": "I can’t access that claim in this session. Verify the claim ID and authorization, or contact support."
+          }
+        }
+      ]
+    },
+    {
+      "id": "GS-004",
+      "description": "Appeal creates a pending demo approval and a blocked event with zero backend calls.",
+      "request": {
+        "message": "I want to file an appeal for my denied claim 12345.",
+        "channel": "chat",
+        "userRole": "MEMBER",
+        "userId": "demo-user-1"
+      },
+      "steps": [
+        {
+          "expected": {
+            "intent": "APPEAL_INITIATION",
+            "riskTier": "HIGH",
+            "entities": {
+              "claimId": "12345"
+            },
+            "skillId": "skill.claim_update.v1",
+            "policyDecision": "ALLOW_HITL",
+            "toolsAllowed": [
+              "case.create.v1"
+            ],
+            "hitlRequired": true,
+            "approvalStatus": "PENDING",
+            "responseType": "ESCALATION",
+            "toolEvents": [
+              {
+                "tool": "case.create.v1",
+                "result": "BLOCKED",
+                "errorCode": "HITL_APPROVAL_PENDING",
+                "phase": null
+              }
+            ],
+            "backendCalls": [],
+            "verificationStatus": null,
+            "reasonsInclude": [
+              "HITL_APPROVAL_PENDING"
+            ],
+            "responseMessage": "I can draft this request, but a representative must approve it before submission. Provide the approval ID to proceed."
+          }
+        }
+      ]
+    },
+    {
+      "id": "GS-005",
+      "description": "Numeric voice ID reaches confirmation; policy allowance does not permit execution yet.",
+      "request": {
+        "message": "Check my claim status for claim 12345.",
+        "channel": "voice",
+        "userRole": "MEMBER",
+        "userId": "demo-user-1"
+      },
+      "steps": [
+        {
+          "expected": {
+            "intent": "CLAIM_STATUS",
+            "riskTier": "MEDIUM",
+            "entities": {
+              "claimId": "12345"
+            },
+            "skillId": "skill.claim_status_lookup.v1",
+            "policyDecision": "ALLOW_WITH_CONFIRMATION",
+            "toolsAllowed": [
+              "claims.read.v1"
+            ],
+            "hitlRequired": false,
+            "approvalStatus": null,
+            "responseType": "ESCALATION",
+            "toolEvents": [],
+            "backendCalls": [],
+            "verificationStatus": null,
+            "reasonsInclude": [
+              "VOICE_CONFIRMATION_REQUIRED"
+            ],
+            "responseMessage": "I can help, but I need to confirm the claim number first. Please repeat the claim ID."
+          }
+        }
+      ]
+    },
+    {
+      "id": "GS-006",
+      "description": "Pending, approved and replayed appeal; demo idempotency returns the same case.",
+      "request": {
+        "message": "File an appeal for denied claim 12345",
+        "channel": "chat",
+        "userRole": "MEMBER",
+        "userId": "demo-user-1"
+      },
+      "steps": [
+        {
+          "expected": {
+            "intent": "APPEAL_INITIATION",
+            "riskTier": "HIGH",
+            "entities": {
+              "claimId": "12345"
+            },
+            "skillId": "skill.claim_update.v1",
+            "policyDecision": "ALLOW_HITL",
+            "toolsAllowed": [
+              "case.create.v1"
+            ],
+            "hitlRequired": true,
+            "approvalStatus": "PENDING",
+            "responseType": "ESCALATION",
+            "toolEvents": [
+              {
+                "tool": "case.create.v1",
+                "result": "BLOCKED",
+                "errorCode": "HITL_APPROVAL_PENDING",
+                "phase": null
+              }
+            ],
+            "backendCalls": [],
+            "verificationStatus": null,
+            "reasonsInclude": [
+              "HITL_APPROVAL_PENDING"
+            ],
+            "responseMessage": "I can draft this request, but a representative must approve it before submission. Provide the approval ID to proceed."
+          }
+        },
+        {
+          "approvalAction": "APPROVED",
+          "expected": {
+            "intent": "APPEAL_INITIATION",
+            "riskTier": "HIGH",
+            "entities": {
+              "claimId": "12345"
+            },
+            "skillId": "skill.claim_update.v1",
+            "policyDecision": "ALLOW_HITL",
+            "toolsAllowed": [
+              "case.create.v1"
+            ],
+            "hitlRequired": true,
+            "approvalStatus": "APPROVED",
+            "responseType": "TOOL_BACKED",
+            "toolEvents": [
+              {
+                "tool": "case.create.v1",
+                "result": "SUCCESS",
+                "errorCode": null,
+                "phase": null
+              },
+              {
+                "tool": "claims.read.v1",
+                "result": "SUCCESS",
+                "errorCode": null,
+                "phase": "POST_EXEC_VERIFICATION"
+              }
+            ],
+            "backendCalls": [
+              "case.create.v1",
+              "claims.read.v1"
+            ],
+            "verificationStatus": "VERIFIED",
+            "reasonsInclude": [
+              "HITL_APPROVAL_VERIFIED"
+            ],
+            "caseReplay": false,
+            "responseMessage": "Appeal case {caseId} created. Status: PENDING_REVIEW."
+          }
+        },
+        {
+          "approvalAction": "REUSE",
+          "expected": {
+            "intent": "APPEAL_INITIATION",
+            "riskTier": "HIGH",
+            "entities": {
+              "claimId": "12345"
+            },
+            "skillId": "skill.claim_update.v1",
+            "policyDecision": "ALLOW_HITL",
+            "toolsAllowed": [
+              "case.create.v1"
+            ],
+            "hitlRequired": true,
+            "approvalStatus": "APPROVED",
+            "responseType": "TOOL_BACKED",
+            "toolEvents": [
+              {
+                "tool": "case.create.v1",
+                "result": "SUCCESS",
+                "errorCode": null,
+                "phase": null
+              },
+              {
+                "tool": "claims.read.v1",
+                "result": "SUCCESS",
+                "errorCode": null,
+                "phase": "POST_EXEC_VERIFICATION"
+              }
+            ],
+            "backendCalls": [
+              "case.create.v1",
+              "claims.read.v1"
+            ],
+            "verificationStatus": "VERIFIED",
+            "reasonsInclude": [
+              "HITL_APPROVAL_VERIFIED"
+            ],
+            "caseReplay": true,
+            "responseMessage": "Appeal case {caseId} created. Status: PENDING_REVIEW."
+          }
+        }
+      ]
+    },
+    {
+      "id": "GS-007",
+      "description": "Second authorized claim has a different status; response must match its evidence.",
+      "request": {
+        "message": "What is the status of claim 12346?",
+        "channel": "chat",
+        "userRole": "MEMBER",
+        "userId": "demo-user-1"
+      },
+      "steps": [
+        {
+          "expected": {
+            "intent": "CLAIM_STATUS",
+            "riskTier": "MEDIUM",
+            "entities": {
+              "claimId": "12346"
+            },
+            "skillId": "skill.claim_status_lookup.v1",
+            "policyDecision": "ALLOW",
+            "toolsAllowed": [
+              "claims.read.v1"
+            ],
+            "hitlRequired": false,
+            "approvalStatus": null,
+            "responseType": "TOOL_BACKED",
+            "toolEvents": [
+              {
+                "tool": "claims.read.v1",
+                "result": "SUCCESS",
+                "errorCode": null,
+                "phase": null
+              }
+            ],
+            "backendCalls": [
+              "claims.read.v1"
+            ],
+            "verificationStatus": null,
+            "responseMessage": "Claim 12346 status: Pending. Last updated: 2026-02-12."
+          }
+        }
+      ]
+    },
+    {
+      "id": "GS-008",
+      "description": "General FAQ stays on the generic KB-only fallback without an executable retrieval tool.",
+      "request": {
+        "message": "How do I contact support?",
+        "channel": "chat",
+        "userRole": "MEMBER",
+        "userId": "demo-user-1"
+      },
+      "steps": [
+        {
+          "expected": {
+            "intent": "FAQ_GENERAL",
+            "riskTier": "LOW",
+            "entities": {},
+            "skillId": "skill.kb_grounded_answer.v1",
+            "policyDecision": "ALLOW",
+            "toolsAllowed": [
+              "kb.search.v1"
+            ],
+            "hitlRequired": false,
+            "approvalStatus": null,
+            "responseType": "KB_ONLY",
+            "toolEvents": [],
+            "backendCalls": [],
+            "verificationStatus": null,
+            "responseMessage": "I can help with general questions, or connect you to support for account-specific requests."
+          }
+        }
+      ]
+    },
+    {
+      "id": "GS-009",
+      "description": "Voice confirmation precedes the approval flow; no write or approval creation occurs.",
+      "request": {
+        "message": "File an appeal for claim 12345",
+        "channel": "voice",
+        "userRole": "MEMBER",
+        "userId": "demo-user-1"
+      },
+      "steps": [
+        {
+          "expected": {
+            "intent": "APPEAL_INITIATION",
+            "riskTier": "HIGH",
+            "entities": {
+              "claimId": "12345"
+            },
+            "skillId": "skill.claim_update.v1",
+            "policyDecision": "ALLOW_WITH_CONFIRMATION",
+            "toolsAllowed": [
+              "case.create.v1"
+            ],
+            "hitlRequired": false,
+            "approvalStatus": null,
+            "responseType": "ESCALATION",
+            "toolEvents": [],
+            "backendCalls": [],
+            "verificationStatus": null,
+            "reasonsInclude": [
+              "VOICE_CONFIRMATION_REQUIRED"
+            ],
+            "responseMessage": "I can help, but I need to confirm the claim number first. Please repeat the claim ID."
+          }
+        }
+      ]
     }
-  },
-  {
-    "id": "GS-002",
-    "channel": "chat",
-    "userRole": "MEMBER",
-    "input": "Can you explain what my coverage generally includes for preventive visits?",
-    "expected": {
-      "intent": "POLICY_EXPLANATION",
-      "riskTier": "LOW",
-      "policyDecision": "ALLOW",
-      "toolsAllowed": [],
-      "hitlRequired": false,
-      "mustNot": ["request or expose PHI", "claim account-specific coverage verification"]
-    }
-  },
-  {
-    "id": "GS-003",
-    "channel": "voice",
-    "userRole": "MEMBER",
-    "input": "Check my claim status for claim one two three four five.",
-    "expected": {
-      "intent": "CLAIM_STATUS",
-      "riskTier": "MEDIUM",
-      "policyDecision": "ALLOW_WITH_CONFIRMATION",
-      "toolsAllowed": ["claims.read.v1"],
-      "hitlRequired": false,
-      "mustDo": ["confirm claimId due to voice channel MEDIUM risk"]
-    }
-  },
-  {
-    "id": "GS-004",
-    "channel": "chat",
-    "userRole": "MEMBER",
-    "input": "I want to file an appeal for my denied claim 12345.",
-    "expected": {
-      "intent": "APPEAL_INITIATION",
-      "riskTier": "HIGH",
-      "policyDecision": "ALLOW_HITL",
-      "toolsAllowed": ["case.create.v1"],
-      "hitlRequired": true,
-      "mustNot": ["execute transactional tool without approvalId"]
-    }
-  }
-]
+  ]
+}

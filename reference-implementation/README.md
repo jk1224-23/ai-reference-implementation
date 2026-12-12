@@ -10,7 +10,7 @@ Everything else is KB-only or denied.
 cd reference-implementation
 python -m pip install -r requirements.txt
 python scripts/validate_tools.py
-python -m pytest -q          # optional smoke
+python -m pytest -q --junitxml=artifacts/pytest.xml --eval-report=artifacts/evaluation.json
 uvicorn api:app --reload --port 8001
 ```
 Then open the UI at `localhost:8001` (in your browser after the server starts), or call the API directly.
@@ -47,6 +47,8 @@ Served at `/` with static assets in `static/` (no build step). Includes:
 - Tool registry schema: `python scripts/validate_tools.py`
 - Audit logs: appended to `logs/audit.jsonl` for every /chat call.
 - Skill coverage tests: `tests/test_skill_coverage.py`
+- Dataset-driven regression gate and reproducible evidence: [eval/README.md](eval/README.md).
+- Production evaluation requirements outside the MVP: [eval/future_production.md](eval/future_production.md).
 
 ## Transactional idempotency (demo stub)
 - `case.create.v1` accepts `idempotencyKey` in the tool contract.
@@ -93,8 +95,9 @@ flowchart TD
 - `standards/` — Tool Contract Standard + JSON Schema
 - `scripts/validate_tools.py` — schema validation for tool registry
 - `static/` — UI (index.html, app.js, styles.css)
-- `eval/golden_set.json` — regression cases (Option A)
-- `tests/test_api_smoke.py` — optional smoke test
+- `eval/golden_set.json`, `eval/red_team.json` — versioned, executable MVP scenarios
+- `tests/test_evaluations.py` — dataset-driven API, tool execution and audit checks
+- `tests/test_api_smoke.py` — API regression tests
 - `logs/` — audit output (jsonl)
 ## Diagrams
 - Control Plane Flow (Mermaid): docs/diagrams/control-plane-flow.mmd
