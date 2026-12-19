@@ -48,7 +48,12 @@ jobs:
         run: python scripts/validate_tools.py
 
       - name: Run tests
+        env:
+          PYTEST_ADDOPTS: ""
         run: python -m pytest -q --junitxml=artifacts/pytest.xml --eval-report=artifacts/evaluation.json
+
+      - name: Enforce complete evaluation evidence
+        run: python scripts/verify_eval_report.py artifacts/evaluation.json artifacts/pytest.xml
 
       - name: Retain evaluation evidence
         if: always()

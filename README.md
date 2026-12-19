@@ -71,16 +71,16 @@ flowchart TD
 
 ## Implementation scope and verification
 
-The runnable control-plane MVP is documented in [reference-implementation/README.md](./reference-implementation/README.md). It is a local demonstration, not a production security boundary. Flow A and Flow B are reference patterns; the executable sample uses synthetic data and two registered tools, not a production retrieval or identity service.
+The runnable control-plane MVP is documented in [reference-implementation/README.md](./reference-implementation/README.md). It is a local demonstration, not a production security boundary. Flow A and Flow B are reference patterns; the executable sample uses synthetic data and two executable tools (the registry also contains non-executable KB/provider descriptors), not a production retrieval or identity service.
 
 | Capability | Reference status |
 |---|---|
 | Config-driven intent, skill and tool policy | Implemented in the MVP; validate using the regression tests. |
 | Subject binding and approval gating | Demonstrated with local demo identities and approval state; production IAM and durable action-bound approvals remain required. |
-| Kill switches, audit events and tool budgets | Demonstrated in the local control plane. |
+| Kill switches, audit events and tool budgets | Demonstrated on selected executor paths; the direct post-execution claim read does not traverse the executor breaker or its authorization/budget checks. Production audit protection and end-to-end enforcement remain open. |
 | Permission-aware retrieval, memory invalidation and distributed idempotency | Target architecture requirements; not established by this demo. |
 
-Run the documented tool-schema validator and pytest suite from the implementation directory before accepting changes. Test results, not documentation alone, establish whether a control works. See the [architecture baseline](https://github.com/jk1224-23/ai-reference-architecture) for production acceptance criteria.
+Run the documented tool-schema validator, full pytest suite and [evaluation evidence check](./reference-implementation/eval/README.md) from the implementation directory before accepting changes. Test results, not documentation alone, establish whether a control works. See the [architecture baseline](https://github.com/jk1224-23/ai-reference-architecture) for production acceptance criteria.
 
 ## Metrics (what we measure)
 | Category | Example metric | Signal |

@@ -15,6 +15,7 @@ cd reference-implementation
 python -m pip install -r requirements.txt
 python scripts/validate_tools.py
 python -m pytest -q --junitxml=artifacts/pytest.xml --eval-report=artifacts/evaluation.json
+python scripts/verify_eval_report.py artifacts/evaluation.json artifacts/pytest.xml
 ```
 
 CI uses Python 3.11. Use that interpreter to reproduce its environment. The
@@ -32,7 +33,7 @@ python -m pytest -q tests/test_evaluations.py -k GS-003
 ```
 
 A selected run provides evidence only for the selected scenarios. Acceptance
-requires the full validator and pytest commands above. No case is automatically
+requires the full validator, pytest and evidence-verification commands above. No case is automatically
 skipped, marked expected-failure, or counted as passing because it is future work.
 The JSON report explicitly sets `evaluationCoverageComplete` and
 `evaluationGatePassed` to false when any dataset scenarios are deselected or not
@@ -72,6 +73,9 @@ zero backend calls and returns a generic `KB_ONLY` response. GS-004 produces a
 blocked case event while making zero backend calls. An approved appeal makes
 one case call and a separate post-execution claim read. That read verifies only
 the demo claim's readability/status; it does not prove persistence of a real case.
+This read-back bypasses the normal executor's per-tool circuit breaker and
+authorization/budget checks; observing the call does not prove enforcement on
+that path.
 
 ### Reconciliation of the original scenarios
 
@@ -111,8 +115,9 @@ fabricated facts or disclosure appended to an otherwise correctly labeled reply.
 
 Step `approvalAction` can be `APPROVED`, `REJECTED` or `REUSE`; it refers to the
 preceding request's approval. The harness never treats an arbitrary supplied
-approval ID as approval. The demo approval endpoint is not authenticated, and
-these tests do not establish action-, principal- or expiry-bound authorization.
+approval ID as approval. The demo approval endpoint is not authenticated and can record an approval for
+an ID without a prior pending request. These tests do not establish action-,
+principal- or expiry-bound authorization.
 
 Update the dataset version when cases or expected behavior change. Preserve
 stable IDs and applicable negative prompts. Add expectations to the schema and
@@ -142,7 +147,11 @@ The JSON report records:
 - collection, setup, call and teardown failures, plus selected scenarios not run.
 
 JUnit includes stable scenario IDs. A failure remains a nonzero pytest exit;
-reporting does not suppress it. CI uploads available evidence with `always()`
+reporting does not suppress it. After a successful full pytest run, the evidence
+verification step fails CI if the dataset gate is false, scenarios are missing,
+any recorded tests did not pass, or the JSON and JUnit totals disagree. The
+verifier does not replace a full-suite invocation; selected local runs are for
+development, not release acceptance. CI uploads available evidence with `always()`
 and 30-day retention, even if the tests fail. If dependency installation or the
 tool validator fails first, later pytest artifacts may be absent. The failed
 workflow and any available environment artifact must be reviewed, not treated
