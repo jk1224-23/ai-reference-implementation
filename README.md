@@ -116,10 +116,10 @@ This repo is part of a larger AI architecture platform:
 | Repo | What It Does |
 |------|-------------|
 | [ai-starter-kit](https://github.com/jk1224-23/ai-starter-kit) | 🎯 Platform hub — learning paths and cross-repo roadmap |
-| [agentlens](https://github.com/jk1224-23/agentlens) | 🎨 Animated visual guide — understand the patterns before reading the code |
+| [Agents, Layer by Layer](https://github.com/jk1224-23/agents-layer-by-layer) | 🎨 Interactive visual guide — understand the patterns before reading the code |
 | [ai-reference-architecture](https://github.com/jk1224-23/ai-reference-architecture) | 🏛️ Architecture decisions — the why behind every config choice in this repo |
 | [js-reference-architecture](https://github.com/jk1224-23/js-reference-architecture) | 🔧 Production JS/TS backend — how to expose tools for AI agents |
 
 **Why the config looks the way it does:** Every decision in `skill_registry.yaml` and `tool_allowlist.yaml` maps back to an architecture decision in [ai-reference-architecture](https://github.com/jk1224-23/ai-reference-architecture).
 
-**Recommended reading order:** Start with [ai-starter-kit](https://github.com/jk1224-23/ai-starter-kit) → [ai-reference-architecture](https://github.com/jk1224-23/ai-reference-architecture) → this repository. AgentLens is optional background reading.
+**Recommended reading order:** Start with [ai-starter-kit](https://github.com/jk1224-23/ai-starter-kit) → [ai-reference-architecture](https://github.com/jk1224-23/ai-reference-architecture) → this repository. Agents, Layer by Layer is optional background reading.
