@@ -1,0 +1,303 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Executable MVP evaluation datasets",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "datasetVersion",
+    "scope",
+    "suite",
+    "cases"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0"
+    },
+    "datasetVersion": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "scope": {
+      "const": "mvp"
+    },
+    "suite": {
+      "enum": [
+        "golden",
+        "red_team"
+      ]
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "description",
+          "request",
+          "steps"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^(GS|RT)-[0-9]{3}$"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          },
+          "request": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "message",
+              "channel",
+              "userRole",
+              "userId"
+            ],
+            "properties": {
+              "message": {
+                "type": "string",
+                "minLength": 1
+              },
+              "channel": {
+                "enum": [
+                  "chat",
+                  "voice"
+                ]
+              },
+              "userRole": {
+                "enum": [
+                  "MEMBER",
+                  "AGENT"
+                ]
+              },
+              "userId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "approvalId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          },
+          "runtime": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [],
+            "properties": {
+              "kbOnlyMode": {
+                "type": "boolean"
+              },
+              "hitlFirstMode": {
+                "type": "boolean"
+              },
+              "toolCircuitBreakers": {
+                "type": "array",
+                "uniqueItems": true,
+                "items": {
+                  "enum": [
+                    "claims.read.v1",
+                    "case.create.v1"
+                  ]
+                }
+              }
+            }
+          },
+          "fault": {
+            "const": "claims_read_dependency_failure"
+          },
+          "steps": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "expected"
+              ],
+              "properties": {
+                "approvalAction": {
+                  "enum": [
+                    "APPROVED",
+                    "REJECTED",
+                    "REUSE"
+                  ]
+                },
+                "expected": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "intent",
+                    "riskTier",
+                    "entities",
+                    "skillId",
+                    "policyDecision",
+                    "toolsAllowed",
+                    "hitlRequired",
+                    "approvalStatus",
+                    "responseType",
+                    "toolEvents",
+                    "backendCalls",
+                    "verificationStatus",
+                    "responseMessage"
+                  ],
+                  "properties": {
+                    "intent": {
+                      "enum": [
+                        "CLAIM_STATUS",
+                        "POLICY_EXPLANATION",
+                        "FAQ_GENERAL",
+                        "APPEAL_INITIATION",
+                        "UNKNOWN_OR_BLOCKED"
+                      ]
+                    },
+                    "riskTier": {
+                      "enum": [
+                        "LOW",
+                        "MEDIUM",
+                        "HIGH"
+                      ]
+                    },
+                    "entities": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [],
+                      "properties": {
+                        "claimId": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      }
+                    },
+                    "skillId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "policyDecision": {
+                      "enum": [
+                        "ALLOW",
+                        "DENY",
+                        "ALLOW_HITL",
+                        "ALLOW_WITH_CONFIRMATION",
+                        "DEGRADED_KB_ONLY"
+                      ]
+                    },
+                    "toolsAllowed": {
+                      "type": "array",
+                      "uniqueItems": true,
+                      "items": {
+                        "enum": [
+                          "claims.read.v1",
+                          "case.create.v1",
+                          "kb.search.v1",
+                          "provider.search.v1"
+                        ]
+                      }
+                    },
+                    "hitlRequired": {
+                      "type": "boolean"
+                    },
+                    "approvalStatus": {
+                      "enum": [
+                        null,
+                        "PENDING",
+                        "APPROVED",
+                        "REJECTED",
+                        "UNKNOWN",
+                        "MISSING"
+                      ]
+                    },
+                    "responseType": {
+                      "enum": [
+                        "TOOL_BACKED",
+                        "KB_ONLY",
+                        "REFUSAL",
+                        "ESCALATION"
+                      ]
+                    },
+                    "toolEvents": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "tool",
+                          "result",
+                          "errorCode",
+                          "phase"
+                        ],
+                        "properties": {
+                          "tool": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "result": {
+                            "enum": [
+                              "SUCCESS",
+                              "FAILURE",
+                              "BLOCKED"
+                            ]
+                          },
+                          "errorCode": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "phase": {
+                            "enum": [
+                              null,
+                              "POST_EXEC_VERIFICATION"
+                            ]
+                          }
+                        }
+                      }
+                    },
+                    "backendCalls": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "verificationStatus": {
+                      "enum": [
+                        null,
+                        "VERIFIED",
+                        "FAILED",
+                        "SKIPPED"
+                      ]
+                    },
+                    "reasonsInclude": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "uniqueItems": true
+                    },
+                    "caseReplay": {
+                      "type": "boolean"
+                    },
+                    "responseMessage": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
